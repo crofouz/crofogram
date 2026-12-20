@@ -1,0 +1,75 @@
+name: Build Crofogram Desktop (Windows x64)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    timeout-minutes: 240
+    env:
+      BUILD_PATH: D:\TBuild
+      API_ID: ${{ secrets.TDESKTOP_API_ID || '2040' }}
+      API_HASH: ${{ secrets.TDESKTOP_API_HASH || 'b18441a1ff607e10a989891a5462e627' }}
+
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          path: tdesktop
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Setup build directories
+        shell: cmd
+        run: |
+          mkdir "%BUILD_PATH%" 2>nul
+          mkdir "%BUILD_PATH%\ThirdParty" 2>nul
+          mkdir "%BUILD_PATH%\Libraries" 2>nul
+          move tdesktop "%BUILD_PATH%\tdesktop"
+
+      - name: Cache Libraries & ThirdParty
+        uses: actions/cache@v4
+        with:
+          path: |
+            D:\TBuild\Libraries
+            D:\TBuild\ThirdParty
+          key: crofogram-win64-libs-${{ hashFiles('D:/TBuild/tdesktop/Telegram/build/prepare/win.bat') }}
+
+      - name: Prepare dependencies
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cd /d "%BUILD_PATH%"
+          call "%BUILD_PATH%\tdesktop\Telegram\build\prepare\win.bat"
+
+      - name: Configure Crofogram Desktop
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cd /d "%BUILD_PATH%\tdesktop\Telegram"
+          call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH%
+
+      - name: Build Release x64
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cmake --build "%BUILD_PATH%\tdesktop\out" --config Release --target Telegram -- /m
+
+      - name: Package Crofogram Windows Portable
+        shell: pwsh
+        run: |
+          $out = "D:\TBuild\tdesktop\out\Release"
+          New-Item -ItemType Directory -Force -Path D:\artifacts | Out-Null
+          $exe = Get-ChildItem -Path $out -Filter "*.exe" | Select-Object -First 1
+          Copy-Item $exe.FullName "D:\artifacts\Crofogram.exe" -Force
+          Compress-Archive -Path "D:\artifacts\Crofogram.exe" -DestinationPath "D:\artifacts\Crofogram-Windows-Portable.zip" -Force
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Crofogram-Windows-x64
+          path: D:\artifacts\*
