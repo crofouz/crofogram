@@ -8,6 +8,7 @@
 #include "main/main_session.h"
 #include "ui/boxes/confirm_box.h"
 #include "ui/layers/generic_box.h"
+#include "ui/rp_widget.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/fields/password_input.h"
 #include "ui/widgets/labels.h"
@@ -95,17 +96,25 @@ void ShowSetPinBox(
 				rpl::single(u"Create a PIN (min 4 digits) to protect your hidden chats."_q),
 				st::boxLabel),
 			st::boxRowPadding);
-		const auto input = box->addRow(
-			object_ptr<Ui::PasswordInput>(
-				box,
-				st::defaultInputField,
-				rpl::single(u"New Vault PIN"_q)),
+		const auto &fieldSt = st::settingLocalPasscodeInputField;
+		const auto wrap = box->addRow(
+			object_ptr<Ui::RpWidget>(box),
 			st::boxRowPadding);
+		wrap->resize(wrap->width(), fieldSt.heightMin);
+		const auto input = Ui::CreateChild<Ui::PasswordInput>(
+			wrap,
+			fieldSt,
+			rpl::single(u"New Vault PIN"_q));
+		wrap->widthValue(
+		) | rpl::on_next([=](int width) {
+			input->resize(width, input->height());
+			input->moveToLeft(0, 0);
+		}, wrap->lifetime());
 		box->setFocusCallback([=] {
 			input->setFocusFast();
 		});
 		const auto submit = [=] {
-			const auto pin = input->getLastText().trimmed();
+			const auto pin = input->text().trimmed();
 			if (pin.size() < 4) {
 				input->showError();
 				return;
@@ -118,7 +127,7 @@ void ShowSetPinBox(
 				onDone();
 			}
 		};
-		QObject::connect(input, &Ui::MaskedInputField::submitted, [=] {
+		QObject::connect(input, &Ui::PasswordInput::submitted, box, [=] {
 			submit();
 		});
 		box->addButton(tr::lng_settings_save(), submit);
@@ -131,18 +140,26 @@ void ShowEnterPinBox(
 		Fn<void()> onSuccess) {
 	controller->show(Box([=](not_null<Ui::GenericBox*> box) {
 		box->setTitle(rpl::single(u"Hidden Chats Vault"_q));
-		const auto input = box->addRow(
-			object_ptr<Ui::PasswordInput>(
-				box,
-				st::defaultInputField,
-				rpl::single(u"Enter Vault PIN"_q)),
+		const auto &fieldSt = st::settingLocalPasscodeInputField;
+		const auto wrap = box->addRow(
+			object_ptr<Ui::RpWidget>(box),
 			st::boxRowPadding);
+		wrap->resize(wrap->width(), fieldSt.heightMin);
+		const auto input = Ui::CreateChild<Ui::PasswordInput>(
+			wrap,
+			fieldSt,
+			rpl::single(u"Enter Vault PIN"_q));
+		wrap->widthValue(
+		) | rpl::on_next([=](int width) {
+			input->resize(width, input->height());
+			input->moveToLeft(0, 0);
+		}, wrap->lifetime());
 		box->setFocusCallback([=] {
 			input->setFocusFast();
 		});
 		const auto submit = [=] {
 			EnsureLoaded();
-			const auto pin = input->getLastText().trimmed();
+			const auto pin = input->text().trimmed();
 			if (PinHash.isEmpty() || HashPin(pin) != PinHash) {
 				input->showError();
 				input->setText(QString());
@@ -153,7 +170,7 @@ void ShowEnterPinBox(
 				onSuccess();
 			}
 		};
-		QObject::connect(input, &Ui::MaskedInputField::submitted, [=] {
+		QObject::connect(input, &Ui::PasswordInput::submitted, box, [=] {
 			submit();
 		});
 		box->addButton(rpl::single(u"Unlock"_q), submit);

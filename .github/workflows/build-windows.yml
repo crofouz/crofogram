@@ -9,7 +9,7 @@ on:
 jobs:
   build-windows:
     runs-on: windows-2022
-    timeout-minutes: 240
+    timeout-minutes: 360
     env:
       BUILD_PATH: D:\TBuild
       API_ID: ${{ secrets.TDESKTOP_API_ID || '2040' }}
@@ -43,6 +43,7 @@ jobs:
             crofogram-win64-libs-v2-
 
       - name: Prepare dependencies
+        if: steps.cache-libs.outputs.cache-hit != 'true'
         shell: cmd
         run: |
           call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
