@@ -70,7 +70,8 @@ jobs:
         shell: cmd
         run: |
           call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          cmake --build "%BUILD_PATH%\tdesktop\out" --config Release --target Telegram -- /m:2 /p:CL_MPCount=2 /p:PreferredToolArchitecture=x64
+          powershell -NoProfile -Command "$os = Get-CimInstance Win32_OperatingSystem; Write-Host ('RAM Total: {0:N1} GB | Free: {1:N1} GB' -f ($os.TotalVisibleMemorySize/1MB), ($os.FreePhysicalMemory/1MB))"
+          cmake --build "%BUILD_PATH%\tdesktop\out" --config Release --target Telegram -- /m:1 /p:PreferredToolArchitecture=x64 /p:MultiProcessorCompilation=false /p:UseMultiToolTask=true /p:EnforceProcessCountAcrossBuilds=true /p:CL_MPCount=2 /p:BuildInParallel=false
 
       - name: Package Crofogram Windows Portable
         shell: pwsh
