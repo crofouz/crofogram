@@ -1998,6 +1998,7 @@ win_mac:
     git fetch --depth=1 origin """ + walletEngineRevision + """
     git checkout FETCH_HEAD
     git apply ../patches/wallet-engine.patch
+    python -c "from pathlib import Path; [p.write_text(p.read_text(encoding='utf-8').replace('=1.0.229', '1.0.228'), encoding='utf-8') for p in Path('.').rglob('Cargo.toml') if '=1.0.229' in p.read_text(encoding='utf-8')]"
 """)
 
 tinyasrRevision = 'e034289132667fa8e87dd8d474a4dc59d447b2dc'
