@@ -291,75 +291,61 @@ void ShowEnterPinBox(
 
 void ShowVaultListBox(not_null<Window::SessionController*> controller) {
 	EnsureLoaded();
-	const auto session = &controller->session();
+	const auto count = int(HiddenPeers.size());
 	controller->show(Box([=](not_null<Ui::GenericBox*> box) {
-		box->setTitle(rpl::single(LabelVaultTitle()));
+		box->setTitle(rpl::single(Tr(
+			u"Secret Panel"_q,
+			u"Секретная панель"_q,
+			u"Maxfiy panel"_q)));
 		box->setWidth(st::boxWidth);
 
-		const auto toggleBtn = box->addRow(
-			object_ptr<Ui::SettingsButton>(
+		const auto statusText = SecretModeActive
+			? Tr(
+				u"Status: Secret Panel active\nHidden chats: %1\n\nTo add or remove chats, right-click any chat or use its ⋮ menu."_q,
+				u"Статус: Секретная панель активна\nСкрытых чатов: %1\n\nЧтобы добавить или убрать чат, нажмите ПКМ на чат или меню ⋮."_q,
+				u"Holat: Maxfiy panel faol\nYashirin chatlar: %1 ta\n\nChat qo‘shish yoki chiqarish uchun chat ustiga o‘ng tugma yoki ⋮ menyudan foydalaning."_q).arg(count)
+			: Tr(
+				u"Status: Normal Panel\nHidden chats: %1\n\nClick \"Open Secret Panel\" to view hidden chats in the main chat list (with avatars, unread badges & search), or unlock the app directly with your Secret PIN."_q,
+				u"Статус: Обычная панель\nСкрытых чатов: %1\n\nНажмите «Открыть панель», чтобы видеть скрытые чаты в основном списке (с аватарами и поиском), или вводите секретный PIN на экране блокировки."_q,
+				u"Holat: Oddiy panel\nYashirin chatlar: %1 ta\n\n«Maxfiy panelga o‘tish» ni bosing — yashirin chatlar asosiy ro‘yxatda (avatar, o‘qilmagan soni va qidiruv bilan) ochiladi. Yoki qulf ekranida to‘g‘ridan-to‘g‘ri Maxfiy PIN ni kiriting."_q).arg(count);
+
+		box->addRow(
+			object_ptr<Ui::FlatLabel>(
 				box,
-				rpl::single(SecretModeActive
-					? Tr(
-						u"Exit Secret Panel (Show Normal Chats)"_q,
-						u"Выйти из секретной панели (обычные чаты)"_q,
-						u"Oddiy panelga qaytish"_q)
-					: Tr(
-						u"Switch to Secret Panel (Show ONLY Hidden Chats)"_q,
-						u"Перейти в секретную панель (только скрытые)"_q,
-						u"Maxfiy panelga o‘tish (faqat yashirin chatlar)"_q)),
-				st::settingsButtonNoIcon),
-			QMargins());
-		toggleBtn->setClickedCallback([=] {
+				rpl::single(statusText),
+				st::boxLabel),
+			st::boxRowPadding);
+
+		box->addLeftButton(rpl::single(Tr(
+			u"Change PIN"_q,
+			u"Сменить PIN"_q,
+			u"PIN almashtirish"_q)), [=] {
+			box->closeBox();
+			ChangePin(controller);
+		});
+
+		box->addButton(rpl::single(SecretModeActive
+			? Tr(
+				u"Normal Panel"_q,
+				u"Обычная панель"_q,
+				u"Oddiy panel"_q)
+			: Tr(
+				u"Open Secret Panel"_q,
+				u"Открыть панель"_q,
+				u"Maxfiy panelga o‘tish"_q)), [=] {
 			box->closeBox();
 			SetSecretMode(!SecretModeActive);
 			controller->showToast(SecretModeActive
 				? Tr(
-					u"Secret Panel active — only hidden chats shown"_q,
-					u"Секретная панель активна — показаны только скрытые чаты"_q,
-					u"Maxfiy panel yoqildi — faqat yashirin chatlar ko‘rinadi"_q)
+					u"Secret Panel active"_q,
+					u"Секретная панель активна"_q,
+					u"Maxfiy panel yoqildi"_q)
 				: Tr(
-					u"Normal Panel active — hidden chats concealed"_q,
-					u"Обычная панель активна — скрытые чаты спрятаны"_q,
-					u"Oddiy panelga qaytildi — yashirin chatlar berkitildi"_q));
+					u"Returned to Normal Panel"_q,
+					u"Возврат к обычной панели"_q,
+					u"Oddiy panelga qaytildi"_q));
 		});
 
-		if (HiddenPeers.isEmpty()) {
-			box->addRow(
-				object_ptr<Ui::FlatLabel>(
-					box,
-					rpl::single(Tr(
-						u"No hidden chats yet. Right-click any chat or open chat ⋮ menu and choose \"Hide in Secret Panel\".\n\nTip: Enable Local Passcode (e.g. 1234) in Privacy & Security, and set a different Secret PIN (e.g. 2222) here to unlock directly into Normal or Secret Panel!"_q,
-						u"Скрытых чатов пока нет. Нажмите ПКМ на чат или меню ⋮ внутри чата и выберите «Скрыть в секретную панель».\n\nСовет: включите код-пароль (напр. 1234) в Конфиденциальности, и задайте здесь другой PIN (напр. 2222) для входа сразу в обычную или секретную панель!"_q,
-						u"Hozircha yashirin chatlar yo‘q. Istalgan chat ustiga o‘ng tugma bosing yoki chat ichidagi ⋮ menyudan «Maxfiy panelga o‘tkazish» ni tanlang.\n\nMaslahat: Maxfiylik bo‘limida oddiy parol (masalan 1234), bu yerda esa boshqa Maxfiy PIN (masalan 2222) qo‘ysangiz, qaysi kodni kiritishingizga qarab darhol kerakli panel ochiladi!"_q)),
-					st::boxLabel),
-				st::boxRowPadding);
-		} else {
-			const auto ids = HiddenPeers;
-			for (const auto rawId : ids) {
-				const auto peer = session->data().peerLoaded(PeerId(rawId));
-				const auto title = peer ? peer->name() : QString::number(rawId);
-				const auto btn = box->addRow(
-					object_ptr<Ui::SettingsButton>(
-						box,
-						rpl::single(title),
-						st::settingsButtonNoIcon),
-					QMargins());
-				btn->setClickedCallback([=] {
-					if (const auto p = session->data().peerLoaded(PeerId(rawId))) {
-						box->closeBox();
-						controller->showPeerHistory(p);
-					}
-				});
-			}
-		}
-		box->addButton(rpl::single(Tr(
-			u"Change PIN"_q,
-			u"Сменить PIN"_q,
-			u"PIN-kodni o‘zgartirish"_q)), [=] {
-			box->closeBox();
-			ChangePin(controller);
-		});
 		box->addButton(tr::lng_close(), [=] { box->closeBox(); });
 	}));
 }
