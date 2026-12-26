@@ -33,9 +33,6 @@ const auto kIcons = std::vector<QString>{
 	AyuAssets::NOTHING_ICON,
 	AyuAssets::BARD_ICON,
 	AyuAssets::YAPLUS_ICON,
-	AyuAssets::WIN95_ICON,
-	AyuAssets::CHIBI_ICON,
-	AyuAssets::CHIBI2_ICON,
 	AyuAssets::EXTERA2_ICON,
 };
 

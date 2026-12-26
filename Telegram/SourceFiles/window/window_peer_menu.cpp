@@ -332,6 +332,7 @@ private:
 	void addToggleFolder();
 	void addToggleUnreadMark();
 	void addToggleArchive();
+	void addToggleVault();
 	void addClearHistory();
 	void addDeleteChat();
 	void addLeaveChat();
@@ -903,10 +904,18 @@ void Filler::addToggleArchive() {
 		Data::HistoryUpdate::Flag::Folder
 	) | rpl::map(label);
 	SetActionText(archiveAction, std::move(actionText));
+}
 
+void Filler::addToggleVault() {
+	const auto peer = _peer;
+	if (!peer || peer->isSelf() || _topic) {
+		return;
+	}
 	const auto isVaultHidden = Crofo::Vault::IsHidden(peer->id.value);
 	_addAction(
-		isVaultHidden ? u"Remove from Vault"_q : u"Hide in Vault"_q,
+		isVaultHidden
+			? Crofo::Vault::LabelUnhideAction()
+			: Crofo::Vault::LabelHideAction(),
 		[=, controller = _controller] {
 			if (isVaultHidden) {
 				Crofo::Vault::UnhidePeer(controller, peer);
@@ -914,7 +923,7 @@ void Filler::addToggleArchive() {
 				Crofo::Vault::PromptAndHide(controller, peer);
 			}
 		},
-		isVaultHidden ? &st::menuIconUnarchive : &st::menuIconArchive);
+		&st::menuIconLock);
 }
 
 void Filler::addClearHistory() {
@@ -1981,6 +1990,7 @@ void Filler::fillContextMenuActions() {
 	addUngroup();
 	addHidePromotion();
 	addToggleArchive();
+	addToggleVault();
 	addTogglePin();
 	if (ViewProfileInChatsListContextMenu.value()) {
 		addInfo();
@@ -2013,12 +2023,14 @@ void Filler::fillSearchResultMenuActions() {
 		return;
 	}
 	addToggleArchive();
+	addToggleVault();
 	addToggleMuteSubmenu(false);
 	addToggleFolder();
 }
 
 void Filler::fillHistoryActions() {
 	addToggleMuteSubmenu(true);
+	addToggleVault();
 	AyuUi::AddAyuGramActions(_peer, _thread, _controller, _addAction);
 	addCreateTopic();
 	addInfo();

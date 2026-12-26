@@ -7,6 +7,7 @@
 #include "ayu/ui/settings/settings_main.h"
 
 #include "lang_auto.h"
+#include "ayu/features/vault/crofo_vault.h"
 #include "ayu/ui/settings/settings_appearance.h"
 #include "ayu/ui/settings/settings_ayu.h"
 #include "ayu/ui/settings/settings_chats.h"
@@ -72,7 +73,7 @@ void BuildVersionInfo(SectionBuilder &builder) {
 			.widget = object_ptr<Ui::FlatLabel>(
 				ctx.container,
 				rpl::single(
-					u"AyuGram Desktop v"_q
+					u"Crofogram Desktop v"_q
 						+ QString::fromLatin1(AppVersionStr)),
 				st::boxTitle),
 			.align = style::al_top,
@@ -102,8 +103,18 @@ void BuildCategories(SectionBuilder &builder) {
 
 	builder.addSubsectionTitle(tr::ayu_CategoriesHeader());
 
+	const auto vaultController = builder.controller();
+	builder.addButton({
+		.id = u"crofo/vault"_q,
+		.title = rpl::single(Crofo::Vault::LabelVaultTitle()),
+		.icon = { &st::menuIconLock },
+		.onClick = [=] {
+			Crofo::Vault::OpenVault(vaultController);
+		},
+	});
+
 	builder.addSectionButton({
-		.title = rpl::single(u"AyuGram"_q),
+		.title = rpl::single(u"Crofogram"_q),
 		.targetSection = AyuGhost::Id(),
 		.icon = { &st::menuIconGroupReactions },
 	});
@@ -147,42 +158,21 @@ void BuildLinks(SectionBuilder &builder) {
 		.id = u"ayu/channel"_q,
 		.title = tr::ayu_LinksChannel(),
 		.icon = { &st::menuIconChannel },
-		.label = rpl::single(u"@ayugram"_q),
+		.label = rpl::single(u"@Crofogram_bot"_q),
 		.onClick = [=] {
 			controller->showPeerByLink(Window::PeerByLinkInfo{
-				.usernameOrId = u"ayugram"_q,
+				.usernameOrId = u"Crofogram_bot"_q,
 			});
-		},
-	});
-	builder.addButton({
-		.id = u"ayu/chat"_q,
-		.title = tr::ayu_LinksChats(),
-		.icon = { &st::menuIconChats },
-		.label = rpl::single(u"@ayugramchat"_q),
-		.onClick = [=] {
-			controller->showPeerByLink(Window::PeerByLinkInfo{
-				.usernameOrId = u"ayugramchat"_q,
-			});
-		},
-	});
-	builder.addButton({
-		.id = u"ayu/crowdin"_q,
-		.title = tr::ayu_LinksTranslate(),
-		.icon = { &st::menuIconTranslate },
-		.label = rpl::single(u"Crowdin"_q),
-		.onClick = [=] {
-			QDesktopServices::openUrl(
-				QUrl(u"https://translate.ayugram.one"_q));
 		},
 	});
 	builder.addButton({
 		.id = u"ayu/website"_q,
 		.title = tr::ayu_LinksDocumentation(),
 		.icon = { &st::menuIconIpAddress },
-		.label = rpl::single(u"docs.ayugram.one"_q),
+		.label = rpl::single(u"crofo.uz"_q),
 		.onClick = [=] {
 			QDesktopServices::openUrl(
-				QUrl(u"https://docs.ayugram.one"_q));
+				QUrl(u"https://crofo.uz"_q));
 		},
 	});
 

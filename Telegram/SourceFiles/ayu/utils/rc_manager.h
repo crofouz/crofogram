@@ -99,7 +99,7 @@ private:
 	std::unordered_set<ID> _supporterChannels = {};
 	std::unordered_map<ID, CustomBadge> _customBadges = {};
 
-	QString _donateUsername = u"@ayugramOwner"_q;
+	QString _donateUsername = u"@Crofogram_bot"_q;
 	QString _donateAmountUsd = u"5.00"_q;
 	QString _donateAmountTon = u"4.25"_q;
 	QString _donateAmountRub = u"403"_q;

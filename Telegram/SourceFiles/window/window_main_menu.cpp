@@ -752,6 +752,16 @@ void MainMenu::setupMenu() {
 				Info::Stories::MakeMyProfile(controller->session().user()));
 		});
 
+		_menu->add(
+			CreateButtonWithIcon(
+				_menu,
+				rpl::single(Crofo::Vault::LabelVaultTitle()),
+				st::mainMenuButton,
+				{ &st::menuIconLock })
+		)->setClickedCallback([=] {
+			Crofo::Vault::OpenVault(controller);
+		});
+
 		if (settings.showBotsInDrawer())
 		SetupMenuBots(_menu, controller);
 
@@ -800,13 +810,6 @@ void MainMenu::setupMenu() {
 			{ &st::menuIconSavedMessages }
 		)->setClickedCallback([=] {
 			controller->showPeerHistory(controller->session().user());
-		});
-
-		addAction(
-			rpl::single(u"Hidden Chats"_q),
-			{ &st::menuIconArchive }
-		)->setClickedCallback([=] {
-			Crofo::Vault::OpenVault(controller);
 		});
 
 		if (settings.showLReadToggleInDrawer()) {

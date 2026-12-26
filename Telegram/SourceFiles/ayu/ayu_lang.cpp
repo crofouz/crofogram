@@ -242,6 +242,30 @@ void AyuLanguage::applyLanguageJson(const QJsonDocument &doc) {
 			val.replace(u"%2$s"_q, u"{item2}"_q);
 		}
 
+		// Crofogram rebrand sanitization for all remote translations
+		val.replace(u"AyuGram"_q, u"Crofogram"_q, Qt::CaseInsensitive);
+		val.replace(u"Radolyn Labs"_q, u"Crofogram"_q, Qt::CaseInsensitive);
+		val.replace(u"Radolyn"_q, u"Crofogram"_q, Qt::CaseInsensitive);
+		val.replace(u"exteraGram"_q, u"Crofogram"_q, Qt::CaseInsensitive);
+		val.replace(u"ayugram.one"_q, u"crofo.uz"_q, Qt::CaseInsensitive);
+
+		if (key == u"ayu_SettingsDescription"_q) {
+			const auto lid = Lang::GetInstance().id().toLower();
+			if (lid.startsWith(u"uz"_q)) {
+				val = u"Tezkor, xavfsiz va qulay Crofogram Desktop."_q;
+			} else if (lid.startsWith(u"ru"_q)) {
+				val = u"Быстрый, приватный и удобный Crofogram Desktop."_q;
+			} else {
+				val = u"Fast, private, and customizable Crofogram Desktop."_q;
+			}
+		} else if (key == u"ayu_SettingsWatermark"_q) {
+			val = u"Crofogram Desktop — crofo.uz"_q;
+		} else if (key == u"ayu_FirstLaunchAlert"_q) {
+			val = u"Crofogram is **free** software available on **crofo.uz**."_q;
+		} else if (key == u"ayu_ExteraChatsAlert"_q) {
+			val = u"For Crofogram support visit **crofo.uz** or **@Crofogram_bot**."_q;
+		}
+
 		Lang::GetInstance().resetValue(key.toUtf8());
 		Lang::GetInstance().applyValue(key.toUtf8(), val.toUtf8());
 	}
