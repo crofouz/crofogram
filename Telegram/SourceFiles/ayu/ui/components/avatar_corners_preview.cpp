@@ -27,7 +27,7 @@ namespace {
 
 constexpr auto kChannelId = ChannelId(2331068091);
 
-const auto kChannelUsername = u"Crofogram_bot"_q;
+const auto kChannelUsername = u"crofogram"_q;
 const auto kChannelName = u"Crofogram"_q;
 const auto kMessageText = u"Better late than never"_q;
 

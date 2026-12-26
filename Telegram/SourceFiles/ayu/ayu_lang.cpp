@@ -263,7 +263,7 @@ void AyuLanguage::applyLanguageJson(const QJsonDocument &doc) {
 		} else if (key == u"ayu_FirstLaunchAlert"_q) {
 			val = u"Crofogram is **free** software available on **crofo.uz**."_q;
 		} else if (key == u"ayu_ExteraChatsAlert"_q) {
-			val = u"For Crofogram support visit **crofo.uz** or **@Crofogram_bot**."_q;
+			val = u"For Crofogram support visit **crofo.uz** or **@Crofo_Supportbot**."_q;
 		} else if (key == u"ayu_AboutText1"_q) {
 			val = u"Fast, private Telegram client based on {api_link}."_q;
 		}

@@ -158,10 +158,21 @@ void BuildLinks(SectionBuilder &builder) {
 		.id = u"ayu/channel"_q,
 		.title = tr::ayu_LinksChannel(),
 		.icon = { &st::menuIconChannel },
-		.label = rpl::single(u"@Crofogram_bot"_q),
+		.label = rpl::single(u"@crofogram"_q),
 		.onClick = [=] {
 			controller->showPeerByLink(Window::PeerByLinkInfo{
-				.usernameOrId = u"Crofogram_bot"_q,
+				.usernameOrId = u"crofogram"_q,
+			});
+		},
+	});
+	builder.addButton({
+		.id = u"ayu/chat"_q,
+		.title = tr::ayu_LinksChats(),
+		.icon = { &st::menuIconChats },
+		.label = rpl::single(u"@Crofo_Supportbot"_q),
+		.onClick = [=] {
+			controller->showPeerByLink(Window::PeerByLinkInfo{
+				.usernameOrId = u"Crofo_Supportbot"_q,
 			});
 		},
 	});

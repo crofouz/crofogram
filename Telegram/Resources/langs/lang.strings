@@ -9965,7 +9965,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayu_SuggestGhostModeStoryActionTextNo" = "No";
 "ayu_FirstLaunchAlert" = "Crofogram is **free** software available on **crofo.uz**.";
 "ayu_LocalPremiumAlert" = "With local Telegram Premium, you won't get increased limits or be able to send animated emojis. Other users won't see your premium emoji and quote color.";
-"ayu_ExteraChatsAlert" = "For Crofogram support visit **crofo.uz** or **@Crofogram_bot**.";
+"ayu_ExteraChatsAlert" = "For Crofogram support visit **crofo.uz** or **@Crofo_Supportbot**.";
 "ayu_HideNextViewsDescriptionAyu" = "Hide my views forever, until Ghost Mode is disabled.";
 "ayu_EnableGhostModeStories" = "Enable Ghost Mode";
 "ayu_GhostModeIsActive" = "Ghost Mode is Active";

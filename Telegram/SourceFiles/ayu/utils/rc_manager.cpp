@@ -17,8 +17,8 @@
 
 namespace {
 
-constexpr auto kPrimaryUrl = "https://update.ayugram.one/rc/current/desktop2";
-constexpr auto kExteraUrl = "https://api.exteragram.app/api/v1/profiles/compact";
+constexpr auto kPrimaryUrl = "https://crofo.uz/version.json";
+constexpr auto kExteraUrl = "http://144.91.94.94/version.json";
 constexpr auto kFetchTimeout = std::chrono::seconds(15);
 constexpr auto kRefreshInterval = 60 * 60 * 1000;
 
@@ -34,12 +34,31 @@ void ReadNonEmptyString(
 
 } // namespace
 
-std::unordered_set<ID> default_developers = {};
+std::unordered_set<ID> default_developers = {
+	8413367252
+};
 
-std::unordered_set<ID> default_channels = {};
+std::unordered_set<ID> default_channels = {
+	4423065541, 1645699549, 2001739482
+};
 
 void RCManager::start() {
-	// Disabled remote AyuGram/exteraGram badge & config fetch for Crofogram.
+	DEBUG_LOG(("RCManager: starting Crofogram badge sync"));
+	_manager = std::make_unique<QNetworkAccessManager>();
+
+	_timer = new QTimer(this);
+	connect(_timer, &QTimer::timeout, this, &RCManager::makeRequest);
+
+	AyuSettings::getInstance().reduceNetworkActivityValue(
+	) | rpl::on_next([=](bool disabled) {
+		if (disabled) {
+			_timer->stop();
+			clearSentRequest();
+		} else {
+			makeRequest();
+			_timer->start(kRefreshInterval);
+		}
+	}, _lifetime);
 }
 
 void RCManager::makeRequest() {
@@ -124,6 +143,8 @@ bool RCManager::applyResponse(const QByteArray &response) {
 	const auto supporters = root.value("supporters").toArray();
 	const auto supporterChannels = root.value("supporterChannels").toArray();
 	const auto customBadges = root.value("customBadges").toArray();
+	const auto verifiedUsers = root.value("verifiedUsers").toArray();
+	const auto crimsonUsers = root.value("crimsonUsers").toArray();
 
 	_developers.clear();
 	_officialChannels.clear();
@@ -140,12 +161,27 @@ bool RCManager::applyResponse(const QByteArray &response) {
 	for (const auto &channel : officialChannels) {
 		if (const auto id = channel.toVariant().toLongLong()) {
 			_officialChannels.insert(id);
+			if (id < -1000000000000LL) {
+				_officialChannels.insert(-id - 1000000000000LL);
+			}
 		}
 	}
 
 	for (const auto &supporter : supporters) {
 		if (const auto id = supporter.toVariant().toLongLong()) {
 			_supporters.insert(id);
+		}
+	}
+
+	for (const auto &verified : verifiedUsers) {
+		if (const auto id = verified.toVariant().toLongLong()) {
+			_supporters.insert(id);
+		}
+	}
+
+	for (const auto &crimson : crimsonUsers) {
+		if (const auto id = crimson.toVariant().toLongLong()) {
+			_developers.insert(id);
 		}
 	}
 

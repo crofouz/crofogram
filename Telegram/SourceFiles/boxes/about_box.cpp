@@ -96,11 +96,11 @@ void AboutBox(
 	box->addButton(tr::lng_close(), [=] { box->closeBox(); });
 	if (controller) {
 		const auto weak = base::make_weak(controller);
-		box->addLeftButton(rpl::single(u"@Crofogram_bot"_q), [=] {
+		box->addLeftButton(rpl::single(u"@crofogram"_q), [=] {
 			box->closeBox();
 			if (const auto strong = weak.get()) {
 				strong->showPeerByLink(Window::PeerByLinkInfo{
-					.usernameOrId = u"Crofogram_bot"_q,
+					.usernameOrId = u"crofogram"_q,
 				});
 			}
 		});

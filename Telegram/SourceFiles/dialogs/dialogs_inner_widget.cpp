@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "dialogs/dialogs_inner_widget.h"
 
+#include "ayu/features/vault/crofo_vault.h"
+
 #include "api/api_chat_filters.h"
 #include "api/api_feed_events.h"
 #include "api/api_read_metrics.h"
@@ -4844,14 +4846,16 @@ void InnerWidget::refreshFilterResults() {
 	const auto append = [&](not_null<IndexedList*> list) {
 		const auto results = list->filtered(words);
 		auto top = filteredHeight();
-		auto i = _filterResults.insert(
-			end(_filterResults),
-			begin(results),
-			end(results));
-		for (const auto e = end(_filterResults); i != e; ++i) {
-			i->top = top;
-			i->row->recountHeight(_narrowRatio, _filterId);
-			top += i->row->height();
+		for (const auto &row : results) {
+			if (const auto p = row->key().peer()) {
+				if (!Crofo::Vault::IsPeerAllowedInCurrentMode(p->id.value)) {
+					continue;
+				}
+			}
+			_filterResults.emplace_back(row);
+			_filterResults.back().top = top;
+			_filterResults.back().row->recountHeight(_narrowRatio, _filterId);
+			top += _filterResults.back().row->height();
 		}
 	};
 	if (_searchState.filterChatsList() && !words.isEmpty()) {
@@ -4870,6 +4874,11 @@ void InnerWidget::refreshFilterResults() {
 		}
 	}
 	for (const auto &[key, row] : _filterResultsGlobal) {
+		if (const auto p = key.peer()) {
+			if (!Crofo::Vault::IsPeerAllowedInCurrentMode(p->id.value)) {
+				continue;
+			}
+		}
 		if (!ranges::contains(_filterResults, key, &FilterResult::key)) {
 			const auto height = filteredHeight();
 			_filterResults.emplace_back(row.get());
@@ -4880,6 +4889,11 @@ void InnerWidget::refreshFilterResults() {
 }
 
 void InnerWidget::appendToFiltered(Key key) {
+	if (const auto p = key.peer()) {
+		if (!Crofo::Vault::IsPeerAllowedInCurrentMode(p->id.value)) {
+			return;
+		}
+	}
 	for (const auto &row : _filterResults) {
 		if (row.key() == key) {
 			return;
@@ -5273,6 +5287,7 @@ void InnerWidget::searchReceived(
 		? _searchState.inChat
 		: Key(_openedForum->history());
 	if (inject
+		&& Crofo::Vault::IsPeerAllowedInCurrentMode(inject->history()->peer->id.value)
 		&& (globalSearch
 			|| !_searchState.inChat
 			|| inject->history() == _searchState.inChat.history())) {
@@ -5290,6 +5305,9 @@ void InnerWidget::searchReceived(
 	auto &results = toPreview ? _previewResults : _searchResults;
 	for (const auto &item : messages) {
 		const auto history = item->history();
+		if (!Crofo::Vault::IsPeerAllowedInCurrentMode(history->peer->id.value)) {
+			continue;
+		}
 		if (toPreview || !uniquePeers || !hasHistoryInResults(history)) {
 			const auto index = int(results.size());
 			const auto repaint = toPreview
@@ -5350,7 +5368,9 @@ void InnerWidget::peerSearchReceived(Api::PeerSearchResult result) {
 		added.emplace(peer);
 	}
 	for (const auto &peer : result.peers) {
-		if (added.contains(peer) || inlist(peer)) {
+		if (added.contains(peer)
+			|| inlist(peer)
+			|| !Crofo::Vault::IsPeerAllowedInCurrentMode(peer->id.value)) {
 			continue;
 		}
 		_peerSearchResults.push_back(
@@ -5375,6 +5395,9 @@ void InnerWidget::idSearchReceived(
 
 	_idSearchResults.clear();
 	for (const auto &peer : results) {
+		if (!Crofo::Vault::IsPeerAllowedInCurrentMode(peer->id.value)) {
+			continue;
+		}
 		_idSearchResults.push_back(
 			std::make_unique<PeerSearchResult>(peer));
 	}

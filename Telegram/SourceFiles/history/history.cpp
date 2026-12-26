@@ -3507,7 +3507,7 @@ bool History::trackUnreadMessages() const {
 }
 
 bool History::shouldBeInChatList() const {
-	if (Crofo::Vault::IsHidden(peer->id.value)) {
+	if (!Crofo::Vault::IsPeerAllowedInCurrentMode(peer->id.value)) {
 		return false;
 	}
 	if (peer->migrateTo() || !folderKnown()) {

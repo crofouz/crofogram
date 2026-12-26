@@ -562,7 +562,7 @@ const QString &readAutoupdatePrefixRaw() {
 			return AutoupdatePrefix(value);
 		}
 	}
-	return AutoupdatePrefix("https://crofo.uz/api/update/");
+	return AutoupdatePrefix("https://crofo.uz/api/update");
 }
 
 void writeAutoupdatePrefix(const QString &prefix) {
@@ -571,7 +571,7 @@ void writeAutoupdatePrefix(const QString &prefix) {
 	}
 
 	const auto current = readAutoupdatePrefixRaw();
-	const auto fixedPrefix = u"https://crofo.uz/api/update/"_q;
+	const auto fixedPrefix = u"https://crofo.uz/api/update"_q;
 	if (current != fixedPrefix) {
 		AutoupdatePrefix(fixedPrefix);
 		QFile f(autoupdatePrefixFile());

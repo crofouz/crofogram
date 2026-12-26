@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/window_lock_widgets.h"
 
+#include "ayu/features/vault/crofo_vault.h"
+
 #include "api/api_text_entities.h"
 #include "base/platform/base_platform_info.h"
 #include "base/call_delayed.h"
@@ -48,15 +50,41 @@ PasscodeAttempt TryPasscode(
 	} else if (!passcodeCanTry()) {
 		return PasscodeAttempt::Flood;
 	}
+	if (Crofo::Vault::HasPin() && Crofo::Vault::MatchesSecretPin(passcode)) {
+		auto realPasscode = Crofo::Vault::UnwrapRealPasscode(passcode);
+		if (!realPasscode.isEmpty()) {
+			const auto cleanseReal = gsl::finally([&] {
+				OPENSSL_cleanse(realPasscode.data(), realPasscode.size());
+			});
+			auto secretDone = [done = std::move(done)](bool correct) {
+				if (correct) {
+					Crofo::Vault::SetSecretMode(true);
+				} else if (Core::App().passcodeLocked()) {
+					cSetPasscodeBadTries(cPasscodeBadTries() + 1);
+					cSetPasscodeLastTry(crl::now());
+				}
+				done(correct);
+			};
+			return Core::App().domain().tryPasscode(
+					realPasscode,
+					std::move(secretDone))
+				? PasscodeAttempt::Started
+				: PasscodeAttempt::Busy;
+		}
+	}
 	auto utf8 = passcode.toUtf8();
 	const auto cleanse = gsl::finally([&] {
 		OPENSSL_cleanse(utf8.data(), utf8.size());
 	});
-	auto counted = [done = std::move(done)](bool correct) {
-		if (!correct && Core::App().passcodeLocked()) {
+	auto counted = [done = std::move(done), passCopy = utf8](bool correct) mutable {
+		if (correct) {
+			Crofo::Vault::OnRealPasscodeVerified(passCopy);
+			Crofo::Vault::SetSecretMode(false);
+		} else if (Core::App().passcodeLocked()) {
 			cSetPasscodeBadTries(cPasscodeBadTries() + 1);
 			cSetPasscodeLastTry(crl::now());
 		}
+		OPENSSL_cleanse(passCopy.data(), passCopy.size());
 		done(correct);
 	};
 	return Core::App().domain().tryPasscode(utf8, std::move(counted))
