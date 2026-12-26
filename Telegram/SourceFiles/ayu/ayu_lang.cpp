@@ -264,6 +264,8 @@ void AyuLanguage::applyLanguageJson(const QJsonDocument &doc) {
 			val = u"Crofogram is **free** software available on **crofo.uz**."_q;
 		} else if (key == u"ayu_ExteraChatsAlert"_q) {
 			val = u"For Crofogram support visit **crofo.uz** or **@Crofogram_bot**."_q;
+		} else if (key == u"ayu_AboutText1"_q) {
+			val = u"Fast, private Telegram client based on {api_link}."_q;
 		}
 
 		Lang::GetInstance().resetValue(key.toUtf8());

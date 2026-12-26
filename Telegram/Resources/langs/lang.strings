@@ -10043,8 +10043,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayu_InvalidConnectionLayerNote" = "You should re-login due to an error during the update.";
 "ayu_LocalPremiumNotice" = "You're using **local** Telegram Premium.\nIt **won't** give you any benefits.\n**Enjoy the star near your nickname!**";
 "ayu_DeveloperPopup" = "**{item}** is a member of the **Crofogram** development team.";
-"ayu_SupporterPopup" = "**{item}** supported the development of **Crofogram** or **Crofogram** and received an unique badge.";
-"ayu_OfficialResourcePopup" = "**{item}** is the official resource of **Crofogram** or **Crofogram**.";
+"ayu_SupporterPopup" = "**{item}** supported the development of **Crofogram** and received an unique badge.";
+"ayu_OfficialResourcePopup" = "**{item}** is the official resource of **Crofogram**.";
 "ayu_MutualContactInfo" = "This contact is mutual.";
 "ayu_SessionInfoOfficialApp" = "Official app";
 "ayu_SettingsWatermark" = "Crofogram Desktop — crofo.uz";
@@ -10054,6 +10054,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayu_ConfirmationVoice" = "Do you want to send this voice message?";
 "ayu_ConfirmationRound" = "Do you want to send this round video?";
 "ayu_IntroAbout" = "Welcome to the Crofogram Desktop.\nMake Telegram your own.";
-"ayu_AboutText1" = "ToS breaking Telegram client based on {api_link}.";
-"ayu_UpdateCrofogram" = "Update Crofogram";
+"ayu_AboutText1" = "Fast, private Telegram client based on {api_link}.";
+"ayu_UpdateAyuGram" = "Update Crofogram";
 "ayu_UtilityRestartRequired" = "The app will close in 5 seconds.";
