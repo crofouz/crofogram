@@ -71,7 +71,7 @@ jobs:
         run: |
           call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
           cd /d "%BUILD_PATH%\tdesktop\Telegram"
-          call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH%
+          call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH% -D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
 
       - name: Build Release x64
         shell: cmd
@@ -85,8 +85,9 @@ jobs:
         run: |
           $out = "D:\TBuild\tdesktop\out\Release"
           New-Item -ItemType Directory -Force -Path D:\artifacts | Out-Null
-          $exe = Get-ChildItem -Path $out -Filter "*.exe" | Select-Object -First 1
-          Copy-Item $exe.FullName "D:\artifacts\Crofogram.exe" -Force
+          $mainExe = Get-ChildItem -Path $out -Filter "*.exe" | Where-Object { $_.Name -notmatch "Updater|Packer|test" } | Select-Object -First 1
+          Copy-Item $mainExe.FullName "D:\artifacts\Crofogram.exe" -Force
+          if (Test-Path "$out\Updater.exe") { Copy-Item "$out\Updater.exe" "D:\artifacts\Updater.exe" -Force }
           Compress-Archive -Path "D:\artifacts\Crofogram.exe" -DestinationPath "D:\artifacts\Crofogram-Windows-Portable.zip" -Force
 
       - name: Upload artifact
