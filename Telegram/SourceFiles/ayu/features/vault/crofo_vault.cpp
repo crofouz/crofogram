@@ -323,6 +323,48 @@ void ShowVaultListBox(not_null<Window::SessionController*> controller) {
 				st::boxLabel),
 			st::boxRowPadding);
 
+		const auto disableBtn = box->addRow(
+			object_ptr<Ui::SettingsButton>(
+				box,
+				rpl::single(Tr(
+					u"Turn off Secret Panel (restore all chats)"_q,
+					u"Отключить секретную панель (вернуть чаты)"_q,
+					u"Maxfiy panelni o‘chirish (chatlarni qaytarish)"_q)),
+				st::settingsButtonNoIcon),
+			style::margins(0, st::boxRowPadding.top(), 0, 0));
+		disableBtn->setClickedCallback([=] {
+			box->closeBox();
+			controller->show(Ui::MakeConfirmBox({
+				.text = Tr(
+					u"This will delete your Secret PIN and restore all %1 hidden chats back to the normal chat list."_q,
+					u"Секретный PIN будет удалён, а все скрытые чаты (%1) вернутся в обычный список."_q,
+					u"Maxfiy PIN o‘chiriladi va barcha yashirin chatlar (%1 ta) oddiy ro‘yxatga qaytariladi."_q).arg(count),
+				.confirmed = [=](Fn<void()> close) {
+					EnsureLoaded();
+					PinHash.clear();
+					WrappedRealPasscode.clear();
+					HiddenPeers.clear();
+					SecretModeActive = false;
+					Save();
+					RefreshAllSessions();
+					close();
+					controller->showToast(Tr(
+						u"Secret Panel turned off — all chats restored"_q,
+						u"Секретная панель отключена — все чаты возвращены"_q,
+						u"Maxfiy panel o‘chirildi — barcha chatlar qaytarildi"_q));
+				},
+				.confirmText = Tr(
+					u"Turn off"_q,
+					u"Отключить"_q,
+					u"O‘chirish"_q),
+				.confirmStyle = &st::attentionBoxButton,
+				.title = Tr(
+					u"Turn off Secret Panel?"_q,
+					u"Отключить секретную панель?"_q,
+					u"Maxfiy panelni o‘chirasizmi?"_q),
+			}));
+		});
+
 		box->addLeftButton(rpl::single(Tr(
 			u"Change PIN"_q,
 			u"Сменить PIN"_q,
