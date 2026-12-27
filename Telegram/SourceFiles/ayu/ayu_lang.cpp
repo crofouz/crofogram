@@ -94,6 +94,22 @@ void AyuLanguage::loadCachedLanguage() {
 		return;
 	}
 
+	if (finalLangPackId.toLower().startsWith(u"uz"_q)) {
+		QFile uzRes(u":/gui/langs/crofo_uz.json"_q);
+		if (uzRes.open(QIODevice::ReadOnly)) {
+			const auto data = uzRes.readAll();
+			uzRes.close();
+			auto error = QJsonParseError();
+			const auto doc = QJsonDocument::fromJson(data, &error);
+			if (error.error == QJsonParseError::NoError) {
+				LOG(("Loading bundled Crofogram Uzbek language"));
+				applyLanguageJson(doc);
+				Lang::GetInstance().notifyUpdated();
+				return;
+			}
+		}
+	}
+
 	const auto cachePath = getCachePath(finalLangPackId);
 	auto file = QFile(cachePath);
 	if (!file.exists()) {
@@ -138,6 +154,9 @@ void AyuLanguage::fetchLanguage(const QString &id, const QString &baseId) {
 	}
 	const auto finalLangPackId = MapLangId(id);
 	_currentLangId = finalLangPackId.isEmpty() ? baseId : finalLangPackId;
+	if (_currentLangId.toLower().startsWith(u"uz"_q)) {
+		return;
+	}
 
 	const auto &proxySettings = Core::App().settings().proxy();
 	auto networkProxy = QNetworkProxy(QNetworkProxy::DefaultProxy);

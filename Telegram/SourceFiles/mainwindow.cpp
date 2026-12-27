@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "api/api_updates.h"
 #include "apiwrap.h"
+#include "ayu/features/vault/crofo_vault.h"
 #include "base/options.h"
 #include "boxes/connection_box.h"
 #include "core/application.h"
@@ -659,6 +660,14 @@ void MainWindow::setInnerFocus() {
 bool MainWindow::eventFilter(QObject *object, QEvent *e) {
 	switch (e->type()) {
 	case QEvent::KeyPress: {
+		const auto keyEvent = static_cast<QKeyEvent*>(e);
+		if (keyEvent->key() == Qt::Key_H
+			&& keyEvent->modifiers().testFlag(Qt::ControlModifier)
+			&& keyEvent->modifiers().testFlag(Qt::ShiftModifier)
+			&& Crofo::Vault::IsSecretMode()) {
+			Crofo::Vault::SetSecretMode(false);
+			return true;
+		}
 		if (Logs::DebugEnabled()
 			&& object == windowHandle()) {
 			const auto key = static_cast<QKeyEvent*>(e)->key();

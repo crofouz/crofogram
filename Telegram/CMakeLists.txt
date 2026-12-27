@@ -254,6 +254,8 @@ set(ayugram_files
         ayu/features/streamer_mode/streamer_mode.h
         ayu/features/vault/crofo_vault.cpp
         ayu/features/vault/crofo_vault.h
+        ayu/features/shield/crofo_shield.cpp
+        ayu/features/shield/crofo_shield.h
         ayu/features/message_shot/message_shot.cpp
         ayu/features/message_shot/message_shot.h
         ayu/features/message_shot/message_shot_theme_state.cpp

@@ -129,6 +129,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 // AyuGram includes
 #include "ayu/ayu_settings.h"
 #include "ayu/features/forward/ayu_forward.h"
+#include "ayu/features/shield/crofo_shield.h"
 #include "ayu/ui/context_menu/context_menu.h"
 
 
@@ -1400,6 +1401,18 @@ void AddMessageActions(
 		const auto context = request.view
 			? request.view->context()
 			: Context::History;
+		if (Crofo::Shield::CanAnalyze(request.item)) {
+			const auto itemId = request.item->fullId();
+			const auto controller = list->controller();
+			menu->addAction(
+				Crofo::Shield::LabelCheckAction(),
+				[=] {
+					if (const auto item = controller->session().data().message(itemId)) {
+						Crofo::Shield::AnalyzeMessage(controller, item);
+					}
+				},
+				&st::menuIconFactcheck);
+		}
 		AyuUi::AddHistoryAction(menu, request.item);
 		AyuUi::AddHideMessageAction(menu, request.item);
 		AyuUi::AddUserMessagesAction(menu, request.item);

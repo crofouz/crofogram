@@ -275,10 +275,13 @@ void ShowEnterPinBox(
 				input->setText(QString());
 				return;
 			}
-			// If we captured the real passcode earlier in this session and hadn't wrapped it yet, wrap now!
-			if (WrappedRealPasscode.isEmpty() && !SessionRealPasscode.isEmpty()) {
-				WrappedRealPasscode = XorWithPinStream(SessionRealPasscode, pin);
-				Save();
+			// Keep WrappedRealPasscode synced with the latest verified normal passcode.
+			if (!SessionRealPasscode.isEmpty()) {
+				const auto freshWrapped = XorWithPinStream(SessionRealPasscode, pin);
+				if (WrappedRealPasscode != freshWrapped) {
+					WrappedRealPasscode = freshWrapped;
+					Save();
+				}
 			}
 			box->closeBox();
 			if (onSuccess) {
@@ -308,13 +311,13 @@ void ShowVaultListBox(not_null<Window::SessionController*> controller) {
 
 		const auto statusText = SecretModeActive
 			? Tr(
-				u"Status: Secret Panel active\nHidden chats: %1\n\nTo add or remove chats, right-click any chat or use its ⋮ menu."_q,
-				u"Статус: Секретная панель активна\nСкрытых чатов: %1\n\nЧтобы добавить или убрать чат, нажмите ПКМ на чат или меню ⋮."_q,
-				u"Holat: Maxfiy panel faol\nYashirin chatlar: %1 ta\n\nChat qo‘shish yoki chiqarish uchun chat ustiga o‘ng tugma yoki ⋮ menyudan foydalaning."_q).arg(count)
+				u"Status: Secret Panel active\nHidden chats: %1\n\nRight-click any chat to add/remove it.\nPanic hotkey: press Ctrl+Shift+H anytime to jump back to Normal Panel instantly."_q,
+				u"Статус: Секретная панель активна\nСкрытых чатов: %1\n\nНажмите ПКМ на чат, чтобы добавить или убрать его.\nБыстрый выход (паника): Ctrl+Shift+H мгновенно вернёт обычную панель."_q,
+				u"Holat: Maxfiy panel faol\nYashirin chatlar: %1 ta\n\nChat qo‘shish/chiqarish uchun chat ustiga o‘ng tugma bosing.\nTezkor yashirish (panika): Ctrl+Shift+H tugmasi bir soniyada Oddiy panelga qaytaradi."_q).arg(count)
 			: Tr(
-				u"Status: Normal Panel\nHidden chats: %1\n\nClick \"Open Secret Panel\" to view hidden chats in the main chat list (with avatars, unread badges & search), or unlock the app directly with your Secret PIN."_q,
-				u"Статус: Обычная панель\nСкрытых чатов: %1\n\nНажмите «Открыть панель», чтобы видеть скрытые чаты в основном списке (с аватарами и поиском), или вводите секретный PIN на экране блокировки."_q,
-				u"Holat: Oddiy panel\nYashirin chatlar: %1 ta\n\n«Maxfiy panelga o‘tish» ni bosing — yashirin chatlar asosiy ro‘yxatda (avatar, o‘qilmagan soni va qidiruv bilan) ochiladi. Yoki qulf ekranida to‘g‘ridan-to‘g‘ri Maxfiy PIN ni kiriting."_q).arg(count);
+				u"Status: Normal Panel\nHidden chats: %1\n\nOpen Secret Panel here or unlock the app directly with your Secret PIN. Inside Secret Panel, press Ctrl+Shift+H for instant exit."_q,
+				u"Статус: Обычная панель\nСкрытых чатов: %1\n\nОткройте панель здесь или введите секретный PIN при входе. Внутри панели Ctrl+Shift+H мгновенно вернёт обычные чаты."_q,
+				u"Holat: Oddiy panel\nYashirin chatlar: %1 ta\n\nPastdagi tugma yoki qulf ekranida Maxfiy PIN bilan kiring. Maxfiy panelda Ctrl+Shift+H bosilsa, bir soniyada Oddiy panelga qaytadi."_q).arg(count);
 
 		box->addRow(
 			object_ptr<Ui::FlatLabel>(
@@ -368,20 +371,20 @@ void ShowVaultListBox(not_null<Window::SessionController*> controller) {
 		box->addLeftButton(rpl::single(Tr(
 			u"Change PIN"_q,
 			u"Сменить PIN"_q,
-			u"PIN almashtirish"_q)), [=] {
+			u"PIN"_q)), [=] {
 			box->closeBox();
 			ChangePin(controller);
 		});
 
 		box->addButton(rpl::single(SecretModeActive
 			? Tr(
-				u"Normal Panel"_q,
-				u"Обычная панель"_q,
-				u"Oddiy panel"_q)
+				u"Normal"_q,
+				u"Обычная"_q,
+				u"Oddiy"_q)
 			: Tr(
-				u"Open Secret Panel"_q,
-				u"Открыть панель"_q,
-				u"Maxfiy panelga o‘tish"_q)), [=] {
+				u"Secret Panel"_q,
+				u"Секретная"_q,
+				u"Maxfiy"_q)), [=] {
 			box->closeBox();
 			SetSecretMode(!SecretModeActive);
 			controller->showToast(SecretModeActive

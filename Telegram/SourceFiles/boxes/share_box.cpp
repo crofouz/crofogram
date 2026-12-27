@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "api/api_premium.h"
 #include "apiwrap.h"
+#include "ayu/features/vault/crofo_vault.h"
 #include "base/call_delayed.h"
 #include "base/qthelp_url.h"
 #include "base/random.h"
@@ -1004,6 +1005,10 @@ ShareBox::Inner::Inner(
 	const auto addList = [&](not_null<Dialogs::IndexedList*> list) {
 		for (const auto &row : list->all()) {
 			if (const auto history = row->history()) {
+				if (!Crofo::Vault::IsPeerAllowedInCurrentMode(
+						history->peer->id.value)) {
+					continue;
+				}
 				if (!history->peer->isSelf()
 					&& (history->asForum()
 						|| IsCommunity(history->peer)
@@ -1938,6 +1943,10 @@ void ShareBox::Inner::applyChatFilter(FilterId id) {
 		const auto addList = [&](not_null<Dialogs::IndexedList*> list) {
 			for (const auto &row : list->all()) {
 				if (const auto history = row->history()) {
+					if (!Crofo::Vault::IsPeerAllowedInCurrentMode(
+							history->peer->id.value)) {
+						continue;
+					}
 					if (history->asForum()
 							|| IsCommunity(history->peer)
 							|| _descriptor.filterCallback(history)) {
@@ -1976,6 +1985,10 @@ void ShareBox::Inner::peopleReceived(
 		for (const auto &data : list) {
 			if (const auto peer = _descriptor.session->data().peerLoaded(
 					peerFromMTP(data))) {
+				if (!Crofo::Vault::IsPeerAllowedInCurrentMode(
+						peer->id.value)) {
+					continue;
+				}
 				const auto history = _descriptor.session->data().history(
 					peer);
 				if (!history->asForum()
