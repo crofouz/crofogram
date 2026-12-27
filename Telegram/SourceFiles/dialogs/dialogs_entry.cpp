@@ -267,7 +267,12 @@ void Entry::updateChatListExistence() {
 			}
 		}
 	}
-	setChatListExistence(shouldBeInChatList());
+	const auto shouldExist = shouldBeInChatList();
+	if (shouldExist && !_sortKeyInChatList) {
+		updateChatListSortPosition();
+		return;
+	}
+	setChatListExistence(shouldExist);
 }
 
 void Entry::notifyUnreadStateChange(const UnreadState &wasState) {

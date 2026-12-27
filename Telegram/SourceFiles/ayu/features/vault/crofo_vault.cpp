@@ -1,11 +1,17 @@
 // Crofogram Desktop — Dual-PIN Secret Panel & Hidden Chats Vault.
 #include "ayu/features/vault/crofo_vault.h"
 
+#include "apiwrap.h"
 #include "core/application.h"
 #include "data/data_channel.h"
+#include "data/data_chat_filters.h"
+#include "data/data_folder.h"
 #include "data/data_peer.h"
 #include "data/data_session.h"
 #include "data/data_user.h"
+#include "dialogs/dialogs_key.h"
+#include "dialogs/dialogs_main_list.h"
+#include "dialogs/dialogs_pinned_list.h"
 #include "history/history.h"
 #include "lang/lang_instance.h"
 #include "lang/lang_keys.h"
@@ -19,6 +25,7 @@
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/fields/password_input.h"
 #include "ui/widgets/labels.h"
+#include "window/window_controller.h"
 #include "window/window_session_controller.h"
 
 #include "styles/style_boxes.h"
@@ -439,7 +446,29 @@ void RefreshSessionChats(not_null<Main::Session*> session) {
 	for (const auto &h : histories) {
 		h->updateChatListExistence();
 	}
+	auto &filters = data.chatsFilters();
+	for (const auto &filter : filters.list()) {
+		const auto id = filter.id();
+		if (!id) {
+			continue;
+		}
+		auto allowedPinned = std::vector<not_null<History*>>();
+		for (const auto &pinnedHistory : filter.pinned()) {
+			if (pinnedHistory->inChatList(id)
+				&& IsPeerAllowedInCurrentMode(pinnedHistory->peer->id.value)) {
+				allowedPinned.push_back(pinnedHistory);
+			}
+		}
+		filters.chatsList(id)->pinned()->applyList(allowedPinned);
+	}
 	data.chatsListChanged(FolderId(0));
+	session->api().reloadPinnedDialogs(nullptr);
+	if (const auto archive = data.folderLoaded(Data::Folder::kId)) {
+		archive->updateChatListExistence();
+		data.chatsListChanged(archive);
+		session->api().reloadPinnedDialogs(archive);
+	}
+	session->api().requestDialogs(nullptr);
 }
 
 void RefreshAllSessions() {
@@ -448,6 +477,15 @@ void RefreshAllSessions() {
 			RefreshSessionChats(session);
 		}
 	}
+	Core::App().enumerateWindows([&](not_null<Window::Controller*> w) {
+		if (const auto controller = w->sessionController()) {
+			if (const auto peer = controller->activeChatCurrent().peer()) {
+				if (!IsPeerAllowedInCurrentMode(peer->id.value)) {
+					controller->clearSectionStack();
+				}
+			}
+		}
+	});
 }
 
 void SetSecretMode(bool secretMode) {
