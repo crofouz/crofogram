@@ -1,3 +1,11 @@
+7.5.2 (30.12.26)
+
+- Block desktop notifications & sounds for hidden/disallowed chats in Dual-PIN Secret Panel.
+- Filter hidden/disallowed chats out of Forward/Share dialogs and username search.
+- Add Panic Hotkey (Ctrl+Shift+H / Cmd+Shift+H) to instantly exit Secret Panel.
+- Add Desktop Crofo Shield AI right-click scam/phishing check (UZ/RU/EN/ZH).
+- Bundle 100% Uzbek Crofogram Preferences localization offline.
+
 7.5.1 (04.12.26)
 
 - Add a volume slider to the call audio menu.

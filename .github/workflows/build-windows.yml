@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main, master ]
     tags: [ 'v*' ]
+    paths-ignore:
+      - 'README.md'
+      - '*.md'
 
 jobs:
   build-windows:
@@ -88,7 +91,10 @@ jobs:
           $mainExe = Get-ChildItem -Path $out -Filter "*.exe" | Where-Object { $_.Name -notmatch "Updater|Packer|test" } | Select-Object -First 1
           Copy-Item $mainExe.FullName "D:\artifacts\Crofogram.exe" -Force
           if (Test-Path "$out\Updater.exe") { Copy-Item "$out\Updater.exe" "D:\artifacts\Updater.exe" -Force }
-          Compress-Archive -Path "D:\artifacts\Crofogram.exe" -DestinationPath "D:\artifacts\Crofogram-Windows-Portable.zip" -Force
+          if (Test-Path "$out\Packer.exe") { Copy-Item "$out\Packer.exe" "D:\artifacts\Packer.exe" -Force }
+          $zipFiles = @("D:\artifacts\Crofogram.exe")
+          if (Test-Path "D:\artifacts\Updater.exe") { $zipFiles += "D:\artifacts\Updater.exe" }
+          Compress-Archive -Path $zipFiles -DestinationPath "D:\artifacts\Crofogram-Windows-Portable.zip" -Force
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
