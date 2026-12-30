@@ -11,7 +11,7 @@ on:
 
 jobs:
   build-windows:
-    runs-on: windows-2022
+    runs-on: windows-latest
     timeout-minutes: 360
     env:
       BUILD_PATH: D:\TBuild
@@ -56,7 +56,8 @@ jobs:
         if: steps.cache-libs.outputs.cache-hit != 'true'
         shell: cmd
         run: |
-          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%i"
+          call "%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat"
           cd /d "%BUILD_PATH%"
           call "%BUILD_PATH%\tdesktop\Telegram\build\prepare\win.bat"
 
@@ -72,14 +73,16 @@ jobs:
       - name: Configure Crofogram Desktop
         shell: cmd
         run: |
-          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%i"
+          call "%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat"
           cd /d "%BUILD_PATH%\tdesktop\Telegram"
           call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH% -D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
 
       - name: Build Release x64
         shell: cmd
         run: |
-          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%i"
+          call "%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat"
           powershell -NoProfile -Command "$os = Get-CimInstance Win32_OperatingSystem; $pf = Get-CimInstance Win32_PageFileUsage; Write-Host ('RAM: {0:N1} GB | TotalVirt: {1:N1} GB | FreeVirt: {2:N1} GB' -f ($os.TotalVisibleMemorySize/1MB), ($os.TotalVirtualMemorySize/1MB), ($os.FreeVirtualMemory/1MB)); $pf | ForEach-Object { Write-Host ('Pagefile: {0} ({1} MB)' -f $_.Name, $_.AllocatedBaseSize) }"
           cmake --build "%BUILD_PATH%\tdesktop\out" --config Release --target Telegram -- /m:1 /p:PreferredToolArchitecture=x64 /p:MultiProcessorCompilation=false /p:UseMultiToolTask=true /p:EnforceProcessCountAcrossBuilds=true /p:CL_MPCount=2 /p:BuildInParallel=false
 
